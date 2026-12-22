@@ -117,7 +117,7 @@ def update_product():
                         except Exception as e:
                             print(e)
                 else:
-                    print("Ada simbol aneh yanf dilarang")
+                    print("Ada simbol aneh yanf dilarang sistem")
     name_up()
 update_product()
 
