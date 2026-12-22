@@ -1,0 +1,9 @@
+import sqlite3
+import json
+
+PATH = "/sdcard/FILE_DATABASE/DATABASE_SHOP/databaseMain.sqlite"
+
+def add_product_db():
+    conn = sqlite3.connect(PATH)
+    conn.row_factory = sqlite3.Row
+    return conn

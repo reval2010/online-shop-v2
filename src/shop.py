@@ -1,20 +1,79 @@
 import requests
 import json
+from datetime import datetime as date
+
+PATH_HISTORY = "/storage/emulated/0/PROJECT/python/TOKO_ONLINE_SIMPLE/history/his.json"
 
 def api(path):
     return "http://127.0.0.1:8000" + path
 
 
 
+def add_product():
+    while True:
+        try:
+            name = input("Product Name : ")
+            price = int(input("Product Price : "))
+            stock = int(input("Product Stock : "))
+        except ValueError:
+            print("Masukan input yang benar")
+        else:
+            if name.isdigit():
+                print("Input product nama tidak boleh angka")
+            elif len(name) == 1:
+                print("masukan nama produk yang benar")
+            else:
+                # database
+                data = {
+                    "product_name": name,
+                    "product_price": price,
+                    "product_stock": stock
+                }
+                try:
+                    res = requests.post(api("/api/v1/add-product"), json=data, timeout=10)
+                except requests.exceptions.HTTPError as err_http:
+                    print(f"HTTP Error: {err_http}")
+                except requests.exceptions.ConnectionError:
+                    print("Connection Error: Gagal terhubung ke server.")
+                except requests.exceptions.RequestException as err:
+                    print(f"Error Request Lainnya: {err}")
+                except ValueError:
+                    print("Error: Respons dari server bukan JSON yang valid.")
+                else:
+                    data = res.json()
+                    print(res.status_code)
+                    print(data)
+                    
+                    # history 
+                    time = date.now()
+                    time_str = str(time)
+                    his = {
+                        "status_code": res.status_code,
+                        "method": "post",
+                        "product_name": name,
+                        "product_price": price,
+                        "product_stock": stock,
+                        "time": time_str
+                    }
+                    his_str = str(his)
+                    try:
+                        with open(PATH_HISTORY, 'a') as file:
+                            json.dump(his, file, indent=4)
+                    except Exception as e:
+                        print(e)
+                    break
+
+            
+
 
 def main():
     while True:
-        print("1. Tambah Product")
+        print("1. Tambah Product") # His
         print("2. Lihat Product")
-        print("3. Ubah Product")
-        print("4. Hapus Product")
+        print("3. Ubah Product") # His
+        print("4. Hapus Product") # His
         print("5. Cari Product")
-        print("6. Top up Saldo")
+        print("6. Top up Saldo") # His
         print("7. Tampilkan Saldo")
         print("8. History Transaksi")
         print("9. Exit")
