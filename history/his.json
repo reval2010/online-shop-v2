@@ -1,0 +1,30 @@
+{
+    "status_code": 200,
+    "method": "post",
+    "product_name": "Laptop",
+    "product_price": 5000000,
+    "product_stock": 38,
+    "time": "2026-12-22 20:14:33.045313"
+}{
+    "status_code": 200,
+    "method": "post",
+    "product_name": "Sepatu",
+    "product_price": 460000,
+    "product_stock": 79,
+    "time": "2026-12-22 20:18:02.110247"
+}{
+    "status_code": 200,
+    "method": "patch",
+    "name_update": "Laptop",
+    "time": "2026-12-22 21:51:37.371893"
+}{
+    "status_code": 200,
+    "method": "patch",
+    "name_update": "Keyboard",
+    "time": "2026-12-22 21:52:21.964596"
+}{
+    "status_code": 404,
+    "method": "patch",
+    "name_update": "Anjay",
+    "time": "2026-12-22 21:52:41.230908"
+}

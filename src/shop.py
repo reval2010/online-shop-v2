@@ -1,6 +1,7 @@
 import requests
 import json
 from datetime import datetime as date
+import re
 
 PATH_HISTORY = "/storage/emulated/0/PROJECT/python/TOKO_ONLINE_SIMPLE/history/his.json"
 
@@ -63,8 +64,62 @@ def add_product():
                         print(e)
                     break
 
-            
+def show_product():
+    try:
+        res = requests.get(api("/api/v1/show-product"), timeout=10)
+    except Exception as e:
+        print(e)
+    else:
+        data = res.json()
+        print(json.dumps(data, indent=4))
 
+def update_product():
+    def name_up():
+        while True:
+            try:
+                product_id = int(input("Id : "))
+                product_name = input("Name New : ")
+            except ValueError:
+                print("Input hanya angka")
+            else:
+                if product_name == "" or product_name == None:
+                    print("Masukan input yang benar")
+                elif product_name.isdigit():
+                    print("Nama tidak boleh berupa angka")
+                elif product_id < 1:
+                    print("Id tidak boleh kurang dari 1")
+                elif re.fullmatch(r"[A-Za-z ]+", product_name):
+                    data = {
+                        "product_id": product_id,
+                        "product_name": product_name
+                    }
+                    try:
+                        res = requests.patch(api("/api/v1/update-product"), json=data)
+                    except Exception as e:
+                        print(e)
+                    else:
+                        data = res.json()
+                        print(res.status_code)
+                        print(data)
+
+                        # history
+                        time = date.now()
+                        time_str = str(time)
+                        d = {
+                                "status_code": res.status_code,
+                                "method": "patch",
+                                "name_update": product_name,
+                                "time": time_str
+                            }
+                        try:
+                            with open(PATH_HISTORY, 'a') as file:
+                                json.dump(d, file, indent=4)
+                        except Exception as e:
+                            print(e)
+                else:
+                    print("Ada simbol aneh yanf dilarang")
+    name_up()
+update_product()
 
 def main():
     while True:
