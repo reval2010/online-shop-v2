@@ -390,8 +390,37 @@ def tampilkan_saldo():
         else:
             print(f"[ERROR {res.status_code}] {data}")
 
-# Langsung eksekusi
-tampilkan_saldo()
+def show_history():
+    try:
+        with open(PATH_HISTORY, "r", encoding="utf-8") as f:
+            isi_teks = f.read().strip()
+    
+        if not isi_teks:
+            print("History Kosong")
+        else:
+            decoder = json.JSONDecoder()
+            pos = 0
+            semua_data = []
+    
+            # Parsing satu per satu setiap blok {...} yang menempel
+            while pos < len(isi_teks):
+                # Lewati spasi atau enter di antara }{
+                while pos < len(isi_teks) and isi_teks[pos].isspace():
+                    pos += 1
+                if pos >= len(isi_teks):
+                    break
+    
+                obj, pos = decoder.raw_decode(isi_teks, pos)
+                semua_data.append(obj)
+    
+            # Print satu per satu ke bawah tanpa kurung siku list (atau gunakan json.dumps(semua_data, indent=4))
+            for item in semua_data:
+                print(json.dumps(item, indent=4, ensure_ascii=False))
+    
+    except FileNotFoundError:
+        print("File tidak ditemukan.")
+    except Exception as e:
+        print(f"Terjadi kesalahan: {e}")
 
 
 
