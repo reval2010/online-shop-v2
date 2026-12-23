@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from database import add_product_db, show_product_db, update_product_name_db, update_product_price_db, update_product_stock_plus_db, update_product_stock_overwritter_db, delete_product_db
+from database import add_product_db, show_product_db, update_product_name_db, update_product_price_db, update_product_stock_plus_db, update_product_stock_overwritter_db, delete_product_db, search_product_db
 
 app = FastAPI()
 
@@ -348,3 +348,37 @@ def delete_product(data: Product6):
                 status_code = 404,
                 detail = "Data dengan id tersebut tidak ada"
             )
+
+
+@app.get("/api/v1/search-product/{product_name}")
+def search_product_api(product_name: str):
+    conn = search_product_db()
+    # Pastikan conn.row_factory = sqlite3.Row sudah diset di dalam search_product_db()
+    cur = conn.cursor()
+
+    sql = """
+        SELECT *
+        FROM product
+        WHERE product_name LIKE ?
+    """
+    try:
+        # Perhatikan posisi koma di dalam kurung untuk membuat tuple 1 elemen
+        cur.execute(sql, (f"%{product_name}%",))
+        rows = cur.fetchall()
+    except Exception as e:
+        raise HTTPException(
+            status_code=500, detail=f"Kesalahan database: {str(e)}"
+        )
+    finally:
+        conn.close()
+
+    end_data = [dict(i) for i in rows]
+
+    # Cek apakah list kosong
+    if not end_data:
+        raise HTTPException(
+            status_code=404,
+            detail="Data dengan nama tersebut tidak tersedia",
+        )
+
+    return end_data

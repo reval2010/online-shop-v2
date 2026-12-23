@@ -306,8 +306,36 @@ def delete_product():
                             json.dump(d, file, indent=4)
                     except Exception as e:
                         print(e)
-delete_product()
 
+def search_product():
+    while True:
+        product_name = input("Name Product : ").strip()
+
+        if product_name.isdigit():
+            print("Input hanya huruf bukan angka")
+        elif not re.fullmatch(r"[A-Za-z ]+", product_name):
+            print("Input tidak boleh mengandung karakter atau simbol aneh")
+        elif len(product_name) <= 1:
+            print("Masukan nama yang benar")
+        else:
+            try:
+                res = requests.get(api(f"/api/v1/search-product/{product_name}"), timeout=10)
+                data = res.json()
+
+                if res.status_code == 200:
+                    print("\n[SUKSES - 200] Data ditemukan:")
+                    for item in data:
+                        print(json.dumps(item, indent=4))  # Print per baris produk
+                elif res.status_code == 404:
+                    print(f"\n[NOT FOUND - 404] {data.get('detail')}")
+                else:
+                    print(f"\n[ERROR - {res.status_code}] {data}")
+                
+
+            except Exception as e:
+                print("Gagal terhubung ke server:", e)
+                
+search_product()
 
 
 def main():
