@@ -55,3 +55,9 @@ def topup_balance_db():
     conn = sqlite3.connect(PATH)
     conn.row_factory = sqlite3.Row
     return conn
+
+def get_db():
+    conn = sqlite3.connect(PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
+    

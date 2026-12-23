@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from database import add_product_db, show_product_db, update_product_name_db, update_product_price_db, update_product_stock_plus_db, update_product_stock_overwritter_db, delete_product_db, search_product_db, topup_balance_db
+from database import add_product_db, show_product_db, update_product_name_db, update_product_price_db, update_product_stock_plus_db, update_product_stock_overwritter_db, delete_product_db, search_product_db, topup_balance_db, get_db
 
 app = FastAPI()
 
@@ -409,3 +409,23 @@ def balance_topup(data: Product7):
         return {
             "messages": f"Top up nominal {data.nominal} Berhasil"
         }
+
+
+@app.get("/api/v1/saldo")
+def cek_saldo():
+    conn = get_db()
+    cur = conn.cursor()
+    
+    try:
+        # Ambil data saldo (contoh: mengambil baris pertama / user id 1)
+        cur.execute("SELECT balance FROM balances WHERE id = 2")
+        row = cur.fetchone()
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        conn.close()
+
+    if not row:
+        raise HTTPException(status_code=404, detail="Data saldo tidak ditemukan di database")
+
+    return dict(row)

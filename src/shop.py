@@ -359,19 +359,39 @@ def balance_topup():
                     print(data)
 
                     # History
-                        time = date.now()
-                        time_str = str(time)
-                        d = {
-                                "status_code": res.status_code,
-                                "method": "post",
-                                "nominal": nom,
-                                "time": time_str
-                            }
-                        try:
-                            with open(PATH_HISTORY, 'a') as file:
-                                json.dump(d, file, indent=4)
-                        except Exception as e:
-                            print(e)
+                    time = date.now()
+                    time_str = str(time)
+                    d = {
+                            "status_code": res.status_code,
+                            "method": "post",
+                            "nominal": nom,
+                            "time": time_str
+                        }
+                    try:
+                        with open(PATH_HISTORY, 'a') as file:
+                            json.dump(d, file, indent=4)
+                    except Exception as e:
+                        print(e) # Kopet
+
+def tampilkan_saldo():
+    try:
+        res = requests.get(api("/api/v1/saldo"), timeout=10)
+    except Exception as e:
+        print("Gagal terhubung ke server:", e)
+    else:
+        data = res.json()
+
+        if res.status_code == 200:
+            # Format angka dengan pemisah ribuan (contoh: Rp 150.000)
+            saldo_format = f"Rp. {data['balance']}"
+            print(f"Saldo : {saldo_format}")
+        elif res.status_code == 404:
+            print(f"[404] {data.get('detail')}")
+        else:
+            print(f"[ERROR {res.status_code}] {data}")
+
+# Langsung eksekusi
+tampilkan_saldo()
 
 
 
