@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from database import add_product_db, show_product_db, update_product_name_db, update_product_price_db, update_product_stock_plus_db, update_product_stock_overwritter_db, delete_product_db, search_product_db
+from database import add_product_db, show_product_db, update_product_name_db, update_product_price_db, update_product_stock_plus_db, update_product_stock_overwritter_db, delete_product_db, search_product_db, topup_balance_db
 
 app = FastAPI()
 
@@ -87,7 +87,7 @@ def update_product_name(data: Product2):
     except Exception as e:
         raise HTTPException(
             status_code = 400,
-            detail = e
+            detail = str(e)
         )
     else:
         end_data_db = None
@@ -111,7 +111,7 @@ def update_product_name(data: Product2):
             except Exception as e:
                 raise HTTPException(
                     status_code = 400,
-                    detail = e
+                    detail = str(e)
                 )
             else:
                 return {
@@ -142,7 +142,7 @@ def update_product_price(data: Product3):
     except Exception as e:
         raise HTTPException(
             status_code = 400,
-            detail = e
+            detail = str(e)
         )
     else:
         end_data_db = None
@@ -167,7 +167,7 @@ def update_product_price(data: Product3):
             except Exception as e:
                 raise HTTPException(
                     status_code = 400,
-                    detail = e
+                    detail = str(e)
                 )
             else:
                 return {
@@ -199,7 +199,7 @@ def update_product_stock_plus(data: Product4):
     except Exception as e:
         raise HTTPException(
             status_code = 400,
-            detail = e
+            detail = str(e)
         )
     else:
         end_data_db = None
@@ -224,7 +224,7 @@ def update_product_stock_plus(data: Product4):
             except Exception as e:
                 raise HTTPException(
                     status_code = 400,
-                    detail = e
+                    detail = str(e)
                 )
             else:
                 return {
@@ -256,7 +256,7 @@ def update_product_stock_overwritter(data: Product5):
     except Exception as e:
         raise HTTPException(
             status_code = 400,
-            detail = e
+            detail = str(e)
         )
     else:
         end_data_db = None
@@ -281,7 +281,7 @@ def update_product_stock_overwritter(data: Product5):
             except Exception as e:
                 raise HTTPException(
                     status_code = 400,
-                    detail = e
+                    detail = str(e)
                 )
             else:
                 return {
@@ -312,7 +312,7 @@ def delete_product(data: Product6):
     except Exception as e:
         raise HTTPException(
             status_code = 400,
-            detail = e
+            detail = str(e)
         )
     else:
         end_data_db = None
@@ -336,7 +336,7 @@ def delete_product(data: Product6):
             except Exception as e:
                 raise HTTPException(
                     status_code = 400,
-                    detail = e
+                    detail = str(e)
                 )
             else:
                 return {
@@ -382,3 +382,30 @@ def search_product_api(product_name: str):
         )
 
     return end_data
+
+
+class Product7(BaseModel):
+    nominal: int
+@app.post("/api/v1/balance-topup")
+def balance_topup(data: Product7):
+    conn = topup_balance_db()
+    cur = conn.cursor()
+    
+    sql = """
+        UPDATE balances
+        SET balance = balance + ?
+        WHERE id = 2
+    """
+    try:
+        cur.execute(sql, (data.nominal,))
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
+        raise HTTPException(
+            status_code = 500,
+            detail = str(e)
+        )
+    else:
+        return {
+            "messages": f"Top up nominal {data.nominal} Berhasil"
+        }

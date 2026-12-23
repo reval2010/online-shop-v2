@@ -335,7 +335,44 @@ def search_product():
             except Exception as e:
                 print("Gagal terhubung ke server:", e)
                 
-search_product()
+def balance_topup():
+    while True:
+        try:
+            nom = int(input("Nominal : "))
+        except ValueError:
+            print("Masukan input yanf benar")
+        else:
+            nom_str = str(nom)
+            if len(nom_str) < 3:
+                print("Minimal nominal adalah Rp. 100")
+            else:
+                dt = {
+                    "nominal": nom
+                }
+                try:
+                    res = requests.post(api("/api/v1/balance-topup"), json=dt, timeout=10)
+                except Exception as e:
+                    print(e)
+                else:
+                    data = res.json()
+                    print(res.status_code)
+                    print(data)
+
+                    # History
+                        time = date.now()
+                        time_str = str(time)
+                        d = {
+                                "status_code": res.status_code,
+                                "method": "post",
+                                "nominal": nom,
+                                "time": time_str
+                            }
+                        try:
+                            with open(PATH_HISTORY, 'a') as file:
+                                json.dump(d, file, indent=4)
+                        except Exception as e:
+                            print(e)
+
 
 
 def main():
@@ -347,7 +384,7 @@ def main():
         print("5. Cari Product")
         print("6. Top up Saldo") # His
         print("7. Tampilkan Saldo")
-        print("8. History Transaksi")
+        print("8. History Activity")
         print("9. Exit")
         try:
             inp = int(input("Input : "))
