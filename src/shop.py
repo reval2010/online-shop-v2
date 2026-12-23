@@ -218,7 +218,7 @@ def update_product():
                             print(data)
             
             
-        while True:
+        while True: # Anjay
             print("1. Update Tambah")
             print("2. Update Full")
             try:
