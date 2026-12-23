@@ -190,6 +190,22 @@ def update_product():
                             print(res.status_code)
                             print(data)
 
+                    # History
+                        time = date.now()
+                        time_str = str(time)
+                        d = {
+                                "status_code": res.status_code,
+                                "method": "patch",
+                                "micro_method": "plus",
+                                "stock_update": plus,
+                                "time": time_str
+                            }
+                        try:
+                            with open(PATH_HISTORY, 'a') as file:
+                                json.dump(d, file, indent=4)
+                        except Exception as e:
+                            print(e)
+
 
         def update_timpa():
             while True:
@@ -216,6 +232,22 @@ def update_product():
                             data = res.json()
                             print(res.status_code)
                             print(data)
+
+                    # History
+                        time = date.now()
+                        time_str = str(time)
+                        d = {
+                                "status_code": res.status_code,
+                                "method": "patch",
+                                "micro_method": "overwritter",
+                                "stock_update": plus,
+                                "time": time_str
+                            }
+                        try:
+                            with open(PATH_HISTORY, 'a') as file:
+                                json.dump(d, file, indent=4)
+                        except Exception as e:
+                            print(e)
             
             
         while True: # Anjay
@@ -237,7 +269,46 @@ def update_product():
 
 
     stock_up()
-update_product()
+
+def delete_product():
+    while True:
+        try:
+            product_id = int(input("Id : "))
+        except ValueError:
+            print("Masukan input yang benar")
+        else:
+            if product_id < 1:
+                print("Masukan id yang benar")
+            else:
+                try:
+                    dt = {
+                        "product_id": product_id
+                    }
+                    res = requests.delete(api("/api/v1/delete-product"), json=dt, timeout=10)
+                except Exception as e:
+                    print(e)
+                else:
+                    data = res.json()
+                    print(res.status_code)
+                    print(data)
+
+                    # History
+                    time = date.now()
+                    time_str = str(time)
+                    d = {
+                            "status_code": res.status_code,
+                            "method": "delete",
+                            "id": id,
+                            "time": time_str
+                        }
+                    try:
+                        with open(PATH_HISTORY, 'a') as file:
+                            json.dump(d, file, indent=4)
+                    except Exception as e:
+                        print(e)
+delete_product()
+
+
 
 def main():
     while True:

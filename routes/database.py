@@ -37,3 +37,9 @@ def update_product_stock_overwritter_db():
     conn = sqlite3.connect(PATH)
     conn.row_factory = sqlite3.Row
     return conn
+
+
+def delete_product_db():
+    conn = sqlite3.connect(PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
