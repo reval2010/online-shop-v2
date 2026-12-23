@@ -27,4 +27,9 @@
     "method": "patch",
     "name_update": "Anjay",
     "time": "2026-12-22 21:52:41.230908"
+}{
+    "status_code": 200,
+    "method": "patch",
+    "price_update": 10000000,
+    "time": "2026-12-23 13:23:52.070931"
 }

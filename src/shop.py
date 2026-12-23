@@ -94,7 +94,7 @@ def update_product():
                         "product_name": product_name
                     }
                     try:
-                        res = requests.patch(api("/api/v1/update-product"), json=data)
+                        res = requests.patch(api("/api/v1/update-product-name"), json=data, timeout=10)
                     except Exception as e:
                         print(e)
                     else:
@@ -118,7 +118,53 @@ def update_product():
                             print(e)
                 else:
                     print("Ada simbol aneh yanf dilarang sistem")
-    name_up()
+
+
+    def price_up():
+        while True:
+            try:
+                product_id = int(input("Product Id : "))
+                product_price = int(input("Price New : "))
+            except ValueError:
+                print("Input hanya angka")
+            else:
+                price_str = str(product_price)
+                if len(price_str) == 1:
+                    print("Masukan price yang benar")
+                elif product_id < 1:
+                    print("Masukan id yang benar")
+                else:
+                    dat = {
+                        "product_id": product_id,
+                        "product_price": product_price
+                    }
+                    try:
+                        res = requests.patch(api("/api/v1/update-product-price"), json=dat, timeout=10)
+                    except Exception as e:
+                        print(e)
+                    else:
+                        data = res.json()
+                        print(res.status_code)
+                        print(data)
+
+                    # History
+                        time = date.now()
+                        time_str = str(time)
+                        d = {
+                                "status_code": res.status_code,
+                                "method": "patch",
+                                "price_update": product_price,
+                                "time": time_str
+                            }
+                        try:
+                            with open(PATH_HISTORY, 'a') as file:
+                                json.dump(d, file, indent=4)
+                        except Exception as e:
+                            print(e)
+    
+
+
+    price_up()
 update_product()
 
 def main():

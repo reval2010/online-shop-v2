@@ -15,7 +15,14 @@ def show_product_db():
     return conn
 
 
-def update_product_db():
+def update_product_name_db():
     conn = sqlite3.connect(PATH)
     conn.row_factory = sqlite3.Row
     return conn
+
+
+def update_product_price_db():
+    conn = sqlite3.connect(PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
+    

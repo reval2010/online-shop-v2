@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from database import add_product_db, show_product_db, update_product_db
+from database import add_product_db, show_product_db, update_product_name_db, update_product_price_db
 
 app = FastAPI()
 
@@ -68,11 +68,12 @@ def show_product():
         elif data:
             return hasil_list
 
+            
 class Product2(BaseModel):
     product_id: int
     product_name: str
-@app.patch("/api/v1/update-product")
-def update_product(data : Product2):
+@app.patch("/api/v1/update-product-name")
+def update_product_name(data: Product2):
     conn = update_product_db()
     cur = conn.cursor()
     
@@ -116,6 +117,63 @@ def update_product(data : Product2):
                 return {
                     "massage": "Data berhasil di simpan"
                 }
+        elif end_data_db["id"] == data.product_id:
+            raise HTTPException(
+                status_code = 404,
+                detail = "Data dengan id tersebut tidak ada"
+            )
+
+
+class Product3(BaseModel):
+    product_id: int
+    product_price: int
+@app.patch("/api/v1/update-product-price")
+def update_product_price(data: Product3):
+    conn = update_product_price_db()
+    cur = conn.cursor()
+
+    sql = """
+        SELECT id 
+        FROM product
+        WHERE id = ?
+    """
+    try:
+        cur.execute(sql, (data.product_id,))
+    except Exception as e:
+        raise HTTPException(
+            status_code = 400,
+            detail = e
+        )
+    else:
+        end_data_db = None
+        data_db = cur.fetchall()
+        for o in data_db:
+            end_data_db = o
+        if end_data_db == None:
+            raise HTTPException(
+                status_code = 404,
+                detail = "Data dengan id tersebut tidak ada"
+            )
+            
+        elif end_data_db["id"] == data.product_id:
+            sql_ex = """
+                UPDATE product
+                SET price = ?
+                WHERE id = ?
+            """
+            try:
+                cur.execute(sql_ex, (data.product_price, data.product_id))
+                conn.commit()
+            except Exception as e:
+                raise HTTPException(
+                    status_code = 400,
+                    detail = e
+                )
+            else:
+                return {
+                    "massage": "Data berhasil di simpan"
+                }
+                
         elif end_data_db["id"] == data.product_id:
             raise HTTPException(
                 status_code = 404,
