@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from database import add_product_db, show_product_db, update_product_name_db, update_product_price_db
+from database import add_product_db, show_product_db, update_product_name_db, update_product_price_db, update_product_stock_plus_db, update_product_stock_overwritter_db
 
 app = FastAPI()
 
@@ -117,7 +117,7 @@ def update_product_name(data: Product2):
                 return {
                     "massage": "Data berhasil di simpan"
                 }
-        elif end_data_db["id"] == data.product_id:
+        elif end_data_db["id"] != data.product_id:
             raise HTTPException(
                 status_code = 404,
                 detail = "Data dengan id tersebut tidak ada"
@@ -174,7 +174,121 @@ def update_product_price(data: Product3):
                     "massage": "Data berhasil di simpan"
                 }
                 
+        elif end_data_db["id"] != data.product_id:
+            raise HTTPException(
+                status_code = 404,
+                detail = "Data dengan id tersebut tidak ada"
+            )
+
+
+class Product4(BaseModel):
+    product_id: int
+    plus_stock: int
+@app.patch("/api/v1/update-product-stock-plus")
+def update_product_stock_plus(data: Product4):
+    conn = update_product_stock_plus_db()
+    cur = conn.cursor()
+    
+    sql = """
+        SELECT id 
+        FROM product
+        WHERE id = ?
+    """
+    try:
+        cur.execute(sql, (data.product_id,))
+    except Exception as e:
+        raise HTTPException(
+            status_code = 400,
+            detail = e
+        )
+    else:
+        end_data_db = None
+        data_db = cur.fetchall()
+        for o in data_db:
+            end_data_db = o
+        if end_data_db == None:
+            raise HTTPException(
+                status_code = 404,
+                detail = "Data dengan id tersebut tidak ada"
+            )
+            
         elif end_data_db["id"] == data.product_id:
+            sql_ex = """
+                UPDATE product
+                SET stock = stock + ?
+                WHERE id = ?
+            """
+            try:
+                cur.execute(sql_ex, (data.plus_stock, data.product_id))
+                conn.commit()
+            except Exception as e:
+                raise HTTPException(
+                    status_code = 400,
+                    detail = e
+                )
+            else:
+                return {
+                    "massage": "Data berhasil di simpan"
+                }
+                
+        elif end_data_db["id"] != data.product_id:
+            raise HTTPException(
+                status_code = 404,
+                detail = "Data dengan id tersebut tidak ada"
+            )
+
+
+class Product5(BaseModel):
+    product_id: int
+    plus_stock: int
+@app.patch("/api/v1/update-product-stock-overwritter")
+def update_product_stock_overwritter(data: Product5):
+    conn = update_product_stock_overwritter_db()
+    cur = conn.cursor()
+    
+    sql = """
+        SELECT id 
+        FROM product
+        WHERE id = ?
+    """
+    try:
+        cur.execute(sql, (data.product_id,))
+    except Exception as e:
+        raise HTTPException(
+            status_code = 400,
+            detail = e
+        )
+    else:
+        end_data_db = None
+        data_db = cur.fetchall()
+        for o in data_db:
+            end_data_db = o
+        if end_data_db == None:
+            raise HTTPException(
+                status_code = 404,
+                detail = "Data dengan id tersebut tidak ada"
+            )
+            
+        elif end_data_db["id"] == data.product_id:
+            sql_ex = """
+                UPDATE product
+                SET stock = ?
+                WHERE id = ?
+            """
+            try:
+                cur.execute(sql_ex, (data.plus_stock, data.product_id))
+                conn.commit()
+            except Exception as e:
+                raise HTTPException(
+                    status_code = 400,
+                    detail = e
+                )
+            else:
+                return {
+                    "massage": "Data berhasil di simpan"
+                }
+                
+        elif end_data_db["id"] != data.product_id:
             raise HTTPException(
                 status_code = 404,
                 detail = "Data dengan id tersebut tidak ada"

@@ -163,8 +163,80 @@ def update_product():
                             print(e)
     
 
+    def stock_up():
+        def update_tambah():
+            while True:
+                try:
+                    product_id = int(input("Product Id : "))
+                    plus = int(input("Nominal Tambah : "))
+                except ValueError:
+                    print("Masukan input yang benar")
+                else:
+                    if product_id < 1:
+                        print("Masukan id yang benar")
+                    elif plus <= 0:
+                        print("Masukan input yang benar")
+                    else:
+                        dat = {
+                            "product_id": product_id,
+                            "plus_stock": plus
+                        }
+                        try:
+                            res = requests.patch(api("/api/v1/update-product-stock-plus"), json=dat, timeout=10)
+                        except Exception as e:
+                            print(e)
+                        else:
+                            data = res.json()
+                            print(res.status_code)
+                            print(data)
 
-    price_up()
+
+        def update_timpa():
+            while True:
+                try:
+                    product_id = int(input("Product Id : "))
+                    plus = int(input("Nominal Timpa : "))
+                except ValueError:
+                    print("Masukan input yang benar")
+                else:
+                    if product_id < 1:
+                        print("Masukan id yang benar")
+                    elif plus <= 0:
+                        print("Masukan input yang benar")
+                    else:
+                        dat = {
+                            "product_id": product_id,
+                            "plus_stock": plus
+                        }
+                        try:
+                            res = requests.patch(api("/api/v1/update-product-stock-overwritter"), json=dat, timeout=10)
+                        except Exception as e:
+                            print(e)
+                        else:
+                            data = res.json()
+                            print(res.status_code)
+                            print(data)
+            
+            
+        while True:
+            print("1. Update Tambah")
+            print("2. Update Full")
+            try:
+                inpt = int(input(">># "))
+            except ValueError:
+                print("input hanya angka")
+            else:
+                if inpt > 2 or inpt < 1:
+                    print("Masukan input yang benar")
+                elif inpt == 1:
+                    update_tambah()
+                elif inpt == 2:
+                    update_timpa()
+
+
+
+
+    stock_up()
 update_product()
 
 def main():
